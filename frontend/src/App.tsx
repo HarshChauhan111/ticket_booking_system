@@ -5,6 +5,8 @@ import { AdminLayout } from './components/layout/AdminLayout'
 import { AppLayout } from './components/layout/AppLayout'
 import { ToastProvider, useToast } from './components/ui/ToastContext'
 import { AuthProvider, useAuth } from './context/AuthContext'
+import { EventDetailsPage } from './pages/EventDetailsPage'
+import { EventsPage } from './pages/EventsPage'
 import { LoginPage } from './pages/LoginPage'
 import { NotFoundPage } from './pages/NotFoundPage'
 import { RegisterPage } from './pages/RegisterPage'
@@ -37,26 +39,10 @@ export function App() {
         <BrowserRouter>
           <Routes>
             <Route element={<ConnectedAppLayout />}>
-              <Route
-                index
-                element={
-                  <PageShell
-                    title="Discover Upcoming Events"
-                    subtitle="Event discovery and search will be wired in Phase 7."
-                  />
-                }
-              />
+              <Route index element={<EventsPage />} />
               <Route path="login" element={<LoginPage />} />
               <Route path="register" element={<RegisterPage />} />
-              <Route
-                path="events/:id"
-                element={
-                  <PageShell
-                    title="Event Details"
-                    subtitle="Detailed event view and booking modal will be wired in Phases 7-8."
-                  />
-                }
-              />
+              <Route path="events/:id" element={<EventDetailsPage />} />
               <Route element={<ProtectedRoute />}>
                 <Route
                   path="bookings"

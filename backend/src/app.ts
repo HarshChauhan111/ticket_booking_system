@@ -5,6 +5,7 @@ import morgan from "morgan";
 import { env } from "./config/env.js";
 import { errorHandler } from "./middlewares/errorHandler.js";
 import { authRouter } from "./routes/auth.routes.js";
+import { bookingRouter } from "./routes/booking.routes.js";
 import { eventRouter } from "./routes/event.routes.js";
 import { healthRouter } from "./routes/health.routes.js";
 
@@ -31,6 +32,7 @@ app.use(express.urlencoded({ extended: true }));
 app.use("/api", healthRouter);
 app.use("/api/auth", authRouter);
 app.use("/api/events", eventRouter);
+app.use("/api/bookings", bookingRouter);
 
 // ── 404 handler ───────────────────────────────────────────────────────────────
 app.use((_req, res) => {

@@ -1,6 +1,7 @@
 import type { NextFunction, Request, Response } from "express";
 import { eventService } from "../services/event.service.js";
 import { paginatedResponse, successResponse } from "../utils/ApiResponse.js";
+import { getIdParam } from "../utils/validation.js";
 import {
   addSeatsSchema,
   createEventSchema,
@@ -8,11 +9,6 @@ import {
   paginationQuerySchema,
   updateEventSchema,
 } from "../validators/event.validator.js";
-
-function getIdParam(req: Request): string {
-  const id = req.params["id"];
-  return typeof id === "string" ? id : "";
-}
 
 export const eventController = {
   async listUpcoming(req: Request, res: Response, next: NextFunction): Promise<void> {

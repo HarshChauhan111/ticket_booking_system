@@ -1,4 +1,5 @@
 import { Router } from "express";
+import { bookingController } from "../controllers/booking.controller.js";
 import { eventController } from "../controllers/event.controller.js";
 import { authenticate } from "../middlewares/authenticate.js";
 import { authorize } from "../middlewares/authorize.js";
@@ -10,6 +11,9 @@ export const eventRouter = Router();
 eventRouter.get("/", eventController.listUpcoming);
 eventRouter.get("/search", eventController.search);
 eventRouter.get("/:id", eventController.getById);
+
+// Authenticated user booking route
+eventRouter.post("/:id/book", authenticate, bookingController.book);
 
 // Admin-only event management routes
 eventRouter.post("/", authenticate, authorize("admin"), eventController.create);

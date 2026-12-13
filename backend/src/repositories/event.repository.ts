@@ -1,3 +1,4 @@
+import type { ClientSession } from "mongoose";
 import { Event, type IEvent } from "../models/event.model.js";
 import type {
   CreateEventInput,
@@ -31,8 +32,41 @@ async function paginateEvents(
 }
 
 export const eventRepository = {
-  async findById(id: string): Promise<IEvent | null> {
-    return Event.findById(id).exec();
+  async findById(id: string, session?: ClientSession): Promise<IEvent | null> {
+    const query = Event.findById(id);
+    if (session) {
+      query.session(session);
+    }
+    return query.exec();
+  },
+
+  async reserveSeats(
+    id: string,
+    tickets: number,
+    now: Date,
+    session?: ClientSession
+  ): Promise<IEvent | null> {
+    return Event.findOneAndUpdate(
+      {
+        _id: id,
+        availableSeats: { $gte: tickets },
+        dateTime: { $gt: now },
+      },
+      { $inc: { availableSeats: -tickets } },
+      { returnDocument: "after", ...(session ? { session } : {}) }
+    ).exec();
+  },
+
+  async restoreSeats(
+    id: string,
+    tickets: number,
+    session?: ClientSession
+  ): Promise<IEvent | null> {
+    return Event.findByIdAndUpdate(
+      id,
+      { $inc: { availableSeats: tickets } },
+      { returnDocument: "after", ...(session ? { session } : {}) }
+    ).exec();
   },
 
   async findByCode(eventCode: string): Promise<IEvent | null> {

@@ -1,22 +1,16 @@
-import mongoose from "mongoose";
 import type { IEvent } from "../models/event.model.js";
 import {
   eventRepository,
   type PaginatedEvents,
 } from "../repositories/event.repository.js";
 import { ApiError } from "../utils/ApiError.js";
+import { assertValidObjectId } from "../utils/validation.js";
 import type {
   CreateEventInput,
   EventSearchQuery,
   PaginationQuery,
   UpdateEventInput,
 } from "../validators/event.validator.js";
-
-function assertValidObjectId(id: string): void {
-  if (!mongoose.isValidObjectId(id)) {
-    throw ApiError.badRequest("Invalid event ID");
-  }
-}
 
 export const eventService = {
   async listUpcoming(query: PaginationQuery): Promise<PaginatedEvents> {
@@ -28,7 +22,7 @@ export const eventService = {
   },
 
   async getEventById(id: string): Promise<IEvent> {
-    assertValidObjectId(id);
+    assertValidObjectId(id, "event");
     const event = await eventRepository.findById(id);
     if (!event) {
       throw ApiError.notFound("Event not found");
@@ -45,7 +39,7 @@ export const eventService = {
   },
 
   async updateEvent(id: string, input: UpdateEventInput): Promise<IEvent> {
-    assertValidObjectId(id);
+    assertValidObjectId(id, "event");
 
     if (input.eventCode) {
       const duplicate = await eventRepository.findByCodeExcludingId(
@@ -65,7 +59,7 @@ export const eventService = {
   },
 
   async deleteEvent(id: string): Promise<void> {
-    assertValidObjectId(id);
+    assertValidObjectId(id, "event");
     const deleted = await eventRepository.deleteById(id);
     if (!deleted) {
       throw ApiError.notFound("Event not found");
@@ -73,7 +67,7 @@ export const eventService = {
   },
 
   async addSeats(id: string, seats: number): Promise<IEvent> {
-    assertValidObjectId(id);
+    assertValidObjectId(id, "event");
     const updated = await eventRepository.addSeats(id, seats);
     if (!updated) {
       throw ApiError.notFound("Event not found");

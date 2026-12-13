@@ -8,6 +8,7 @@ import { AuthProvider, useAuth } from './context/AuthContext'
 import { EventDetailsPage } from './pages/EventDetailsPage'
 import { EventsPage } from './pages/EventsPage'
 import { LoginPage } from './pages/LoginPage'
+import { MyBookingsPage } from './pages/MyBookingsPage'
 import { NotFoundPage } from './pages/NotFoundPage'
 import { RegisterPage } from './pages/RegisterPage'
 
@@ -44,15 +45,7 @@ export function App() {
               <Route path="register" element={<RegisterPage />} />
               <Route path="events/:id" element={<EventDetailsPage />} />
               <Route element={<ProtectedRoute />}>
-                <Route
-                  path="bookings"
-                  element={
-                    <PageShell
-                      title="My Bookings"
-                      subtitle="Personal booking history and cancellation will be wired in Phase 8."
-                    />
-                  }
-                />
+                <Route path="bookings" element={<MyBookingsPage />} />
               </Route>
               <Route element={<AdminRoute />}>
                 <Route path="admin" element={<AdminLayout />}>

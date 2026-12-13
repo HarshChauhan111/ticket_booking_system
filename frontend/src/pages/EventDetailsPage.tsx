@@ -10,16 +10,17 @@ import {
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { getApiErrorMessage } from '../api/client'
 import { eventsApi } from '../api/events.api'
+import { BookingModal } from '../components/bookings/BookingModal'
 import { Button } from '../components/ui/Button'
 import { ErrorState } from '../components/ui/ErrorState'
 import { SkeletonBox } from '../components/ui/Skeleton'
 import { useAuth } from '../context/AuthContext'
-import type { EventItem } from '../types'
+import type { BookingItem, EventItem } from '../types'
 import { formatCurrency, formatEventDate } from '../utils/format'
 
 export function EventDetailsPage() {
   const { id } = useParams<{ id: string }>()
-  const { user } = useAuth()
+  const { user, isLoading: authLoading } = useAuth()
   const navigate = useNavigate()
 
   const [event, setEvent] = useState<EventItem | null>(null)
@@ -29,6 +30,7 @@ export function EventDetailsPage() {
     id ? null : 'Invalid event ID'
   )
   const [reloadTick, setReloadTick] = useState(0)
+  const [isBookingOpen, setIsBookingOpen] = useState(false)
 
   useEffect(() => {
     if (!id) {
@@ -107,9 +109,25 @@ export function EventDetailsPage() {
   const isBookingDisabled = isSoldOut || isPast
 
   const handleBookClick = () => {
+    if (authLoading) {
+      return
+    }
     if (!user) {
       navigate('/login', { state: { from: { pathname: `/events/${event._id}` } } })
+      return
     }
+    setIsBookingOpen(true)
+  }
+
+  const handleBooked = (booking: BookingItem) => {
+    setEvent((prev) =>
+      prev
+        ? {
+            ...prev,
+            availableSeats: Math.max(0, prev.availableSeats - booking.tickets),
+          }
+        : prev
+    )
   }
 
   return (
@@ -202,7 +220,7 @@ export function EventDetailsPage() {
             <Button
               size="lg"
               className="w-full"
-              disabled={isBookingDisabled}
+              disabled={isBookingDisabled || authLoading}
               onClick={handleBookClick}
             >
               <Ticket className="h-4 w-4" aria-hidden="true" />
@@ -217,6 +235,13 @@ export function EventDetailsPage() {
           </div>
         </aside>
       </div>
+
+      <BookingModal
+        event={event}
+        isOpen={isBookingOpen}
+        onClose={() => setIsBookingOpen(false)}
+        onBooked={handleBooked}
+      />
     </div>
   )
 }

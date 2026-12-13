@@ -1,4 +1,23 @@
 import type { Config } from "jest";
+import path from "path";
+import os from "os";
+
+// Set MONGOMS env vars here — this runs in the main Jest process before any
+// worker is spawned, so the values are inherited by all worker processes.
+// This prevents mongodb-memory-server from re-downloading the binary.
+const mongoBinaryPath = path.join(
+  os.homedir(),
+  ".cache",
+  "mongodb-binaries",
+  "mongod-x64-win32-6.0.14.exe"
+);
+process.env["MONGOMS_SYSTEM_BINARY"] = mongoBinaryPath;
+process.env["MONGOMS_PREFER_GLOBAL_PATH"] = "1";
+process.env["MONGOMS_DOWNLOAD_DIR"] = path.join(
+  os.homedir(),
+  ".cache",
+  "mongodb-binaries"
+);
 
 const config: Config = {
   // Use ts-jest to transform TypeScript files
@@ -9,6 +28,9 @@ const config: Config = {
 
   // Load .env.test before any test module is imported
   setupFiles: ["<rootDir>/tests/setup/env.ts"],
+
+  // Runs once before all suites in the main process
+  globalSetup: "<rootDir>/tests/setup/globalSetup.ts",
 
   // Point ts-jest at the test-specific tsconfig (CommonJS module)
   transform: {
@@ -48,8 +70,8 @@ const config: Config = {
 
   coverageReporters: ["text", "lcov", "html"],
 
-  // Global test timeout (10 s — integration tests hit a real DB)
-  testTimeout: 10000,
+  // Integration tests need time to start the in-process MongoDB server
+  testTimeout: 30000,
 
   // Clear mocks between tests
   clearMocks: true,

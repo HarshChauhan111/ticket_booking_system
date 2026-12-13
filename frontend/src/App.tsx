@@ -11,15 +11,9 @@ import { LoginPage } from './pages/LoginPage'
 import { MyBookingsPage } from './pages/MyBookingsPage'
 import { NotFoundPage } from './pages/NotFoundPage'
 import { RegisterPage } from './pages/RegisterPage'
-
-function PageShell({ title, subtitle }: { title: string; subtitle: string }) {
-  return (
-    <div className="rounded-2xl border border-slate-200 bg-white p-8 shadow-xs">
-      <h1 className="text-2xl font-bold tracking-tight text-slate-900">{title}</h1>
-      <p className="mt-2 text-sm text-slate-600">{subtitle}</p>
-    </div>
-  )
-}
+import { AdminDashboardPage } from './pages/admin/AdminDashboardPage'
+import { CreateEventPage } from './pages/admin/CreateEventPage'
+import { EditEventPage } from './pages/admin/EditEventPage'
 
 function ConnectedAppLayout() {
   const { user, logout } = useAuth()
@@ -49,33 +43,9 @@ export function App() {
               </Route>
               <Route element={<AdminRoute />}>
                 <Route path="admin" element={<AdminLayout />}>
-                  <Route
-                    index
-                    element={
-                      <PageShell
-                        title="Admin Dashboard"
-                        subtitle="Event management console will be implemented in Phase 9."
-                      />
-                    }
-                  />
-                  <Route
-                    path="events/new"
-                    element={
-                      <PageShell
-                        title="Create Event"
-                        subtitle="Create event form will be implemented in Phase 9."
-                      />
-                    }
-                  />
-                  <Route
-                    path="events/:id/edit"
-                    element={
-                      <PageShell
-                        title="Edit Event"
-                        subtitle="Edit event form will be implemented in Phase 9."
-                      />
-                    }
-                  />
+                  <Route index element={<AdminDashboardPage />} />
+                  <Route path="events/new" element={<CreateEventPage />} />
+                  <Route path="events/:id/edit" element={<EditEventPage />} />
                 </Route>
               </Route>
               <Route path="*" element={<NotFoundPage />} />

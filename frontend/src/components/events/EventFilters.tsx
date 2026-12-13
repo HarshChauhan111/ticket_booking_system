@@ -1,5 +1,6 @@
 import type { FormEvent } from 'react'
 import { RotateCcw, Search, SlidersHorizontal } from 'lucide-react'
+import { EVENT_CATEGORIES } from '../../constants/events'
 import { Button } from '../ui/Button'
 import { Input } from '../ui/Input'
 import { Select } from '../ui/Select'
@@ -13,16 +14,6 @@ export interface EventFilterValues {
   minPrice: string
   maxPrice: string
 }
-
-const EVENT_CATEGORIES = [
-  { label: 'Music', value: 'Music' },
-  { label: 'Technology', value: 'Technology' },
-  { label: 'Sports', value: 'Sports' },
-  { label: 'Arts & Culture', value: 'Arts' },
-  { label: 'Business', value: 'Business' },
-  { label: 'Comedy', value: 'Comedy' },
-  { label: 'Workshop', value: 'Workshop' },
-]
 
 export interface EventFiltersProps {
   values: EventFilterValues

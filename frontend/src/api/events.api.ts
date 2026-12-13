@@ -13,6 +13,19 @@ export interface EventSearchParams {
   limit?: number
 }
 
+export interface CreateEventPayload {
+  eventCode: string
+  name: string
+  description: string
+  venue: string
+  category: string
+  dateTime: string
+  ticketPrice: number
+  totalSeats: number
+}
+
+export type UpdateEventPayload = Omit<Partial<CreateEventPayload>, 'totalSeats'>
+
 export const eventsApi = {
   async listUpcoming(
     page = 1,
@@ -45,6 +58,37 @@ export const eventsApi = {
   async getEventById(id: string): Promise<EventItem> {
     const res = await apiClient.get<ApiResponse<{ event: EventItem }>>(
       `/events/${id}`
+    )
+    return res.data.data.event
+  },
+
+  async createEvent(payload: CreateEventPayload): Promise<EventItem> {
+    const res = await apiClient.post<ApiResponse<{ event: EventItem }>>(
+      '/events',
+      payload
+    )
+    return res.data.data.event
+  },
+
+  async updateEvent(
+    id: string,
+    payload: UpdateEventPayload
+  ): Promise<EventItem> {
+    const res = await apiClient.put<ApiResponse<{ event: EventItem }>>(
+      `/events/${id}`,
+      payload
+    )
+    return res.data.data.event
+  },
+
+  async deleteEvent(id: string): Promise<void> {
+    await apiClient.delete(`/events/${id}`)
+  },
+
+  async addSeats(id: string, seats: number): Promise<EventItem> {
+    const res = await apiClient.post<ApiResponse<{ event: EventItem }>>(
+      `/events/${id}/add-seats`,
+      { seats }
     )
     return res.data.data.event
   },

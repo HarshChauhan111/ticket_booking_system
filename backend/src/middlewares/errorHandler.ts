@@ -31,6 +31,19 @@ export function errorHandler(
     return;
   }
 
+  // Malformed JSON request body (from express.json()) → 400 Bad Request
+  if (
+    err instanceof SyntaxError &&
+    "status" in err &&
+    (err as { status: unknown }).status === 400
+  ) {
+    res.status(400).json({
+      success: false,
+      message: "Invalid JSON payload",
+    });
+    return;
+  }
+
   // Mongoose duplicate key error (code 11000)
   if (
     typeof err === "object" &&

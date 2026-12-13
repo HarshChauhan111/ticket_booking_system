@@ -1,8 +1,13 @@
 import { BrowserRouter, Route, Routes } from 'react-router-dom'
+import { AdminRoute } from './components/auth/AdminRoute'
+import { ProtectedRoute } from './components/auth/ProtectedRoute'
 import { AdminLayout } from './components/layout/AdminLayout'
 import { AppLayout } from './components/layout/AppLayout'
-import { ToastProvider } from './components/ui/ToastContext'
+import { ToastProvider, useToast } from './components/ui/ToastContext'
+import { AuthProvider, useAuth } from './context/AuthContext'
+import { LoginPage } from './pages/LoginPage'
 import { NotFoundPage } from './pages/NotFoundPage'
+import { RegisterPage } from './pages/RegisterPage'
 
 function PageShell({ title, subtitle }: { title: string; subtitle: string }) {
   return (
@@ -13,90 +18,92 @@ function PageShell({ title, subtitle }: { title: string; subtitle: string }) {
   )
 }
 
+function ConnectedAppLayout() {
+  const { user, logout } = useAuth()
+  const { showToast } = useToast()
+
+  const handleLogout = () => {
+    logout()
+    showToast('You have been signed out.', 'info')
+  }
+
+  return <AppLayout user={user} onLogout={handleLogout} />
+}
+
 export function App() {
   return (
     <ToastProvider>
-      <BrowserRouter>
-        <Routes>
-          <Route element={<AppLayout />}>
-            <Route
-              index
-              element={
-                <PageShell
-                  title="Discover Upcoming Events"
-                  subtitle="Event discovery and search will be wired in Phase 7."
-                />
-              }
-            />
-            <Route
-              path="login"
-              element={
-                <PageShell
-                  title="Sign In"
-                  subtitle="Authentication forms will be implemented in Phase 6."
-                />
-              }
-            />
-            <Route
-              path="register"
-              element={
-                <PageShell
-                  title="Create Account"
-                  subtitle="Registration form will be implemented in Phase 6."
-                />
-              }
-            />
-            <Route
-              path="events/:id"
-              element={
-                <PageShell
-                  title="Event Details"
-                  subtitle="Detailed event view and booking modal will be wired in Phases 7-8."
-                />
-              }
-            />
-            <Route
-              path="bookings"
-              element={
-                <PageShell
-                  title="My Bookings"
-                  subtitle="Personal booking history and cancellation will be wired in Phase 8."
-                />
-              }
-            />
-            <Route path="admin" element={<AdminLayout />}>
+      <AuthProvider>
+        <BrowserRouter>
+          <Routes>
+            <Route element={<ConnectedAppLayout />}>
               <Route
                 index
                 element={
                   <PageShell
-                    title="Admin Dashboard"
-                    subtitle="Event management console will be implemented in Phase 9."
+                    title="Discover Upcoming Events"
+                    subtitle="Event discovery and search will be wired in Phase 7."
                   />
                 }
               />
+              <Route path="login" element={<LoginPage />} />
+              <Route path="register" element={<RegisterPage />} />
               <Route
-                path="events/new"
+                path="events/:id"
                 element={
                   <PageShell
-                    title="Create Event"
-                    subtitle="Create event form will be implemented in Phase 9."
+                    title="Event Details"
+                    subtitle="Detailed event view and booking modal will be wired in Phases 7-8."
                   />
                 }
               />
-              <Route
-                path="events/:id/edit"
-                element={
-                  <PageShell
-                    title="Edit Event"
-                    subtitle="Edit event form will be implemented in Phase 9."
+              <Route element={<ProtectedRoute />}>
+                <Route
+                  path="bookings"
+                  element={
+                    <PageShell
+                      title="My Bookings"
+                      subtitle="Personal booking history and cancellation will be wired in Phase 8."
+                    />
+                  }
+                />
+              </Route>
+              <Route element={<AdminRoute />}>
+                <Route path="admin" element={<AdminLayout />}>
+                  <Route
+                    index
+                    element={
+                      <PageShell
+                        title="Admin Dashboard"
+                        subtitle="Event management console will be implemented in Phase 9."
+                      />
+                    }
                   />
-                }
-              />
+                  <Route
+                    path="events/new"
+                    element={
+                      <PageShell
+                        title="Create Event"
+                        subtitle="Create event form will be implemented in Phase 9."
+                      />
+                    }
+                  />
+                  <Route
+                    path="events/:id/edit"
+                    element={
+                      <PageShell
+                        title="Edit Event"
+                        subtitle="Edit event form will be implemented in Phase 9."
+                      />
+                    }
+                  />
+                </Route>
+              </Route>
+              <Route path="*" element={<NotFoundPage />} />
             </Route>
-            <Route path="*" element={<NotFoundPage />} />
-          </Route>
-        </Routes>
-      </BrowserRouter>
+          </Routes>
+        </BrowserRouter>
+      </AuthProvider>
     </ToastProvider>
   )
 }
